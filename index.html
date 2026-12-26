@@ -707,17 +707,17 @@
   }
 
   function gradeFor(broken, perfect){
-    if (broken >= 10000) return {title:"전설의 파격왕", rarity:"희귀도 0.1%", comment:"숨은 파괴력이 폭발했어요. 이 숫자는 평생 자랑거리예요!"};
-    if (broken >= 5000) return {title:"파격의 화신", rarity:"희귀도 0.5%", comment:"탑이 통째로 사라졌어요. 트위터에 올려도 아무도 못 따라와요!"};
-    if (broken >= 2500) return {title:"탑을 지운 사람", rarity:"희귀도 1%", comment:"끝없던 접시 탑이 한 방에 무너졌어요. 대단해요!"};
+    if (broken >= 200000) return {title:"전설의 파격왕", rarity:"희귀도 0.1%", comment:"숨은 파괴력이 폭발했어요. 이 숫자는 평생 자랑거리예요!"};
+    if (broken >= 80000) return {title:"파격의 화신", rarity:"희귀도 0.5%", comment:"탑이 통째로 사라졌어요. 트위터에 올려도 아무도 못 따라와요!"};
+    if (broken >= 40000) return {title:"탑을 지운 사람", rarity:"희귀도 1%", comment:"끝없던 접시 탑이 한 방에 무너졌어요. 대단해요!"};
     if (perfect) return {title:"완벽한 한방!", rarity:"희귀도 1%", comment:"힘도 정확도도 딱 맞았어요. 끝없이 쌓인 접시가 와르르 깨져 나갔습니다!"};
-    if (broken >= 850) return {title:"천하제일 격파왕", rarity:"희귀도 2%", comment:"믿기 힘든 숫자예요! 이 기록, 자랑해도 됩니다."};
-    if (broken >= 650) return {title:"접시 파괴자", rarity:"희귀도 5%", comment:"탑이 크게 무너졌어요. 조금만 더 정확하면 천 장도 보여요!"};
-    if (broken >= 450) return {title:"한방의 고수", rarity:"희귀도 12%", comment:"시원한 한방! 친구들 기록과 비교해 보세요."};
-    if (broken >= 300) return {title:"제법 세다", rarity:"희귀도 25%", comment:"꽤 묵직한 한방이었어요. 조금만 더 정확하면 고수 등극!"};
-    if (broken >= 180) return {title:"동네 힘자랑", rarity:"희귀도 40%", comment:"수백 장이 깨졌어요. 힘 최고 구간을 노려 보세요."};
-    if (broken >= 90)  return {title:"살살 쳤네", rarity:"희귀도 60%", comment:"접시 탑은 아직도 끝이 안 보여요. 더 오래 힘을 모아 보세요."};
-    if (broken >= 35)  return {title:"접시가 웃는다", rarity:"희귀도 80%", comment:"톡, 하고 말았네요. 바늘이 정중앙일 때 놓아 보세요."};
+    if (broken >= 14000) return {title:"천하제일 격파왕", rarity:"희귀도 2%", comment:"믿기 힘든 숫자예요! 이 기록, 자랑해도 됩니다."};
+    if (broken >= 10000) return {title:"접시 파괴자", rarity:"희귀도 5%", comment:"만 장이 넘게 깨졌어요. 조금만 더 정확하면 이만 장도 보여요!"};
+    if (broken >= 7000) return {title:"한방의 고수", rarity:"희귀도 12%", comment:"시원한 한방! 친구들 기록과 비교해 보세요."};
+    if (broken >= 4500) return {title:"제법 세다", rarity:"희귀도 25%", comment:"꽤 묵직한 한방이었어요. 조금만 더 정확하면 고수 등극!"};
+    if (broken >= 2500) return {title:"동네 힘자랑", rarity:"희귀도 40%", comment:"수천 장이 깨졌어요. 힘 최고 구간을 노려 보세요."};
+    if (broken >= 1200)  return {title:"살살 쳤네", rarity:"희귀도 60%", comment:"접시 탑은 아직도 끝이 안 보여요. 더 오래 힘을 모아 보세요."};
+    if (broken >= 400)  return {title:"접시가 웃는다", rarity:"희귀도 80%", comment:"톡, 하고 말았네요. 바늘이 정중앙일 때 놓아 보세요."};
     return {title:"아껴주는 손길", rarity:"희귀도 95%", comment:"접시를 너무 아껴 주셨어요. 다음엔 과감하게!"};
   }
 
@@ -734,7 +734,7 @@
     var accScore = Math.max(0, 100 - Math.abs(needlePos) * 2);
     var effective = power * (0.55 + 0.45 * accScore / 100);
     var perfect = power >= 96 && Math.abs(needlePos) <= 5;
-    var baseBroken = Math.round(Math.pow(effective, 3) / 1000);
+    var baseBroken = Math.round(Math.pow(effective, 3) / 60);
     if (perfect) baseBroken = Math.round(baseBroken * 1.5);
     if (power < 6) baseBroken = 0;
     // 숨은 파괴력은 제대로 맞혀야 깨어난다
@@ -765,7 +765,7 @@
       stage.classList.remove("shake"); void stage.offsetWidth;
       if (visualBroken >= 6 || awakened) stage.classList.add("shake");
       impactWord.textContent = (awakened && hiddenPower.mult >= 4) ? "파격!!" :
-        broken >= 600 ? "콰앙!!" : broken >= 250 ? "쾅!" : broken >= 80 ? "쩍!" : "톡";
+        broken >= 10000 ? "콰앙!!" : broken >= 4000 ? "쾅!" : broken >= 1000 ? "쩍!" : "톡";
       countLabel.textContent = "격파";
       remainCount.textContent = "0";
       impactWord.classList.remove("pop"); void impactWord.offsetWidth;
