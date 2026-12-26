@@ -17,7 +17,7 @@
     --card:#ffffff; --line:#ddd6f5;
     --accent:#7c5cd6; --accent2:#9a7bff;
     --good:#2fbf8f; --warn:#f5b73d; --bad:#f2604c;
-    --plate-h:clamp(11px,2.05dvh,15px);
+    --plate-h:clamp(3.5px,0.72dvh,5px);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -55,7 +55,7 @@
   .best{
     flex:none;text-align:center;
     background:var(--card);border:1.5px solid var(--line);
-    border-radius:14px;padding:7px 12px;min-width:78px;
+    border-radius:14px;padding:7px 12px;min-width:96px;
   }
   .best small{display:block;color:var(--sub);font-size:11px;font-weight:700}
   .best strong{font-family:"Jua",sans-serif;font-weight:400;font-size:20px;line-height:1.1}
@@ -97,8 +97,8 @@
   .tower-wrap{position:relative;width:230px;margin-bottom:0;z-index:2}
   .tower{display:flex;flex-direction:column;align-items:center}
   .plate{
-    width:208px;height:calc(var(--plate-h) + 7px);
-    margin-bottom:-6px;border-radius:50%;
+    width:208px;height:calc(var(--plate-h) + 6px);
+    margin-bottom:-5px;border-radius:50%;
     background:radial-gradient(ellipse at center,
       #ffffff 0%,#f4f6fb 42%,
       var(--rim) 46%,var(--rim) 60%,
@@ -288,7 +288,7 @@
   <header>
     <div>
       <h1>접시 <span class="bang">한방</span> 깨기</h1>
-      <p class="tagline">쌓인 접시 20장, 기회는 단 한 방뿐!</p>
+      <p class="tagline">끝없이 쌓인 접시, 기회는 단 한 방뿐!</p>
     </div>
     <div class="best" aria-label="이번 판 최고 기록">
       <small>최고 기록</small>
@@ -297,7 +297,7 @@
   </header>
 
   <section class="stage" id="stage" aria-label="접시 탑">
-    <div class="count-chip">접시 <b id="remainCount">20</b>장</div>
+    <div class="count-chip"><span id="countLabel">접시</span> <b id="remainCount">∞</b>장</div>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">소리 켬</button>
     <canvas id="shards"></canvas>
     <div class="impact-word" id="impactWord">쾅!</div>
@@ -338,7 +338,7 @@
       </div>
       <div class="gauge-val" id="aimVal">—</div>
     </div>
-    <div class="gauge-hint">힘이 <b>최고 구간</b>일 때, 바늘이 <b>정중앙</b>일 때 놓으면 전부 깨져요</div>
+    <div class="gauge-hint">힘이 <b>최고 구간</b>일 때, 바늘이 <b>정중앙</b>일 때 놓으면 가장 많이 깨져요</div>
   </section>
 
   <button class="hit-btn" id="hitBtn" type="button">꾹 눌러 힘 모으기</button>
@@ -367,7 +367,7 @@
 <script>
 (function(){
   "use strict";
-  var TOTAL = 20;
+  var VISIBLE = 48; // 화면에 보이는 접시 수 (실제 접시는 끝없이 쌓여 있음)
   var RIMS = ["#7aa7e8","#b79ced","#5fc7b2","#f2a7c3","#e0b45c"];
   var tower = document.getElementById("tower");
   var stage = document.getElementById("stage");
@@ -378,6 +378,7 @@
   var needle = document.getElementById("needle");
   var aimVal = document.getElementById("aimVal");
   var remainCount = document.getElementById("remainCount");
+  var countLabel = document.getElementById("countLabel");
   var impactWord = document.getElementById("impactWord");
   var bestVal = document.getElementById("bestVal");
   var backdrop = document.getElementById("resultBackdrop");
@@ -395,7 +396,7 @@
   function buildTower(){
     tower.innerHTML = "";
     plates = [];
-    for (var i = 0; i < TOTAL; i++){
+    for (var i = 0; i < VISIBLE; i++){
       var p = document.createElement("div");
       p.className = "plate";
       p.style.setProperty("--rim", RIMS[i % RIMS.length]);
@@ -405,7 +406,8 @@
       tower.appendChild(p);
       plates.push(p);
     }
-    remainCount.textContent = TOTAL;
+    countLabel.textContent = "접시";
+    remainCount.textContent = "∞";
   }
 
   function resetGauges(){
@@ -563,14 +565,14 @@
   }
 
   function gradeFor(broken, perfect){
-    if (perfect) return {title:"완벽한 한방!", rarity:"희귀도 1%", comment:"힘도 정확도도 딱 맞았어요. 접시 20장이 한 번에 사라졌습니다!"};
-    if (broken >= 20) return {title:"천하제일 격파왕", rarity:"희귀도 2%", comment:"전부 깨졌어요! 이 기록, 자랑해도 됩니다."};
-    if (broken >= 18) return {title:"접시 파괴자", rarity:"희귀도 5%", comment:"거의 다 깨졌어요. 한 끗 차이로 전부 격파였는데!"};
-    if (broken >= 15) return {title:"한방의 고수", rarity:"희귀도 12%", comment:"시원한 한방! 친구들 기록과 비교해 보세요."};
-    if (broken >= 12) return {title:"제법 세다", rarity:"희귀도 25%", comment:"꽤 묵직한 한방이었어요. 조금만 더 정확하면 고수 등극!"};
-    if (broken >= 9)  return {title:"동네 힘자랑", rarity:"희귀도 40%", comment:"절반 가까이 깨졌어요. 힘 구간을 노려 보세요."};
-    if (broken >= 6)  return {title:"살살 쳤네", rarity:"희귀도 60%", comment:"접시가 아직 많이 남았어요. 더 오래 힘을 모아 보세요."};
-    if (broken >= 3)  return {title:"접시가 웃는다", rarity:"희귀도 80%", comment:"톡, 하고 말았네요. 바늘이 정중앙일 때 놓아 보세요."};
+    if (perfect) return {title:"완벽한 한방!", rarity:"희귀도 1%", comment:"힘도 정확도도 딱 맞았어요. 끝없이 쌓인 접시가 와르르 깨져 나갔습니다!"};
+    if (broken >= 850) return {title:"천하제일 격파왕", rarity:"희귀도 2%", comment:"믿기 힘든 숫자예요! 이 기록, 자랑해도 됩니다."};
+    if (broken >= 650) return {title:"접시 파괴자", rarity:"희귀도 5%", comment:"탑이 크게 무너졌어요. 조금만 더 정확하면 천 장도 보여요!"};
+    if (broken >= 450) return {title:"한방의 고수", rarity:"희귀도 12%", comment:"시원한 한방! 친구들 기록과 비교해 보세요."};
+    if (broken >= 300) return {title:"제법 세다", rarity:"희귀도 25%", comment:"꽤 묵직한 한방이었어요. 조금만 더 정확하면 고수 등극!"};
+    if (broken >= 180) return {title:"동네 힘자랑", rarity:"희귀도 40%", comment:"수백 장이 깨졌어요. 힘 최고 구간을 노려 보세요."};
+    if (broken >= 90)  return {title:"살살 쳤네", rarity:"희귀도 60%", comment:"접시 탑은 아직도 끝이 안 보여요. 더 오래 힘을 모아 보세요."};
+    if (broken >= 35)  return {title:"접시가 웃는다", rarity:"희귀도 80%", comment:"톡, 하고 말았네요. 바늘이 정중앙일 때 놓아 보세요."};
     return {title:"아껴주는 손길", rarity:"희귀도 95%", comment:"접시를 너무 아껴 주셨어요. 다음엔 과감하게!"};
   }
 
@@ -585,8 +587,12 @@
     var accScore = Math.max(0, 100 - Math.abs(needlePos) * 2);
     var effective = power * (0.55 + 0.45 * accScore / 100);
     var perfect = power >= 96 && Math.abs(needlePos) <= 5;
-    var broken = perfect ? TOTAL : Math.min(TOTAL, Math.floor(effective / 4.7));
+    var broken = Math.round(Math.pow(effective, 3) / 1000);
+    if (perfect) broken = Math.round(broken * 1.5);
     if (power < 6) broken = 0;
+    var visualBroken = broken === 0 ? 0 :
+      Math.max(1, Math.min(VISIBLE, Math.round(VISIBLE * effective / 100)));
+    if (perfect) visualBroken = VISIBLE;
     var score = Math.round(effective * 10) / 10;
     if (perfect) score = 100;
     var grade = gradeFor(broken, perfect);
@@ -600,39 +606,42 @@
     setTimeout(function(){
       // impact
       stage.classList.remove("shake"); void stage.offsetWidth;
-      if (broken >= 4) stage.classList.add("shake");
-      impactWord.textContent = broken >= 17 ? "콰앙!!" : broken >= 10 ? "쾅!" : broken >= 4 ? "쩍!" : "톡";
+      if (visualBroken >= 6) stage.classList.add("shake");
+      impactWord.textContent = broken >= 600 ? "콰앙!!" : broken >= 250 ? "쾅!" : broken >= 80 ? "쩍!" : "톡";
+      countLabel.textContent = "격파";
+      remainCount.textContent = "0";
       impactWord.classList.remove("pop"); void impactWord.offsetWidth;
       impactWord.classList.add("pop");
       playCrash(broken);
-      spawnShards(broken);
+      spawnShards(visualBroken);
 
-      for (var i = 0; i < broken; i++){
+      for (var i = 0; i < visualBroken; i++){
         (function(i){
           setTimeout(function(){
             var p = plates[i];
             p.style.setProperty("--fly", ((Math.random() - 0.5) * 130) + "px");
             p.style.setProperty("--tilt", ((Math.random() - 0.5) * 26) + "deg");
             p.classList.add("broken");
-            remainCount.textContent = TOTAL - i - 1;
-          }, i * 42);
+            remainCount.textContent =
+              Math.round(broken * (i + 1) / visualBroken).toLocaleString("ko-KR");
+          }, i * 26);
         })(i);
       }
-      if (broken < TOTAL && broken > 0){
-        setTimeout(function(){ plates[broken].classList.add("cracked"); }, broken * 42 + 60);
+      if (visualBroken < VISIBLE && visualBroken > 0){
+        setTimeout(function(){ plates[visualBroken].classList.add("cracked"); }, visualBroken * 26 + 60);
       }
       if (broken > best){
         best = broken;
-        bestVal.innerHTML = best + "<span>장</span>";
+        bestVal.innerHTML = best.toLocaleString("ko-KR") + "<span>장</span>";
       }
-      setTimeout(function(){ showResult(grade); }, Math.max(750, broken * 42 + 550));
+      setTimeout(function(){ showResult(grade); }, Math.max(750, visualBroken * 26 + 550));
     }, 170);
   }
 
   function showResult(grade){
     document.getElementById("resultKicker").textContent =
       "한방 기록 · " + grade.rarity;
-    document.getElementById("brokenNum").textContent = lastResult.broken;
+    document.getElementById("brokenNum").textContent = lastResult.broken.toLocaleString("ko-KR");
     document.getElementById("resultTitle").textContent = grade.title;
     document.getElementById("resultComment").textContent = grade.comment;
     document.getElementById("statScore").textContent = lastResult.score.toFixed(1) + "점";
@@ -677,7 +686,7 @@
   document.getElementById("retryBtn").addEventListener("click", retry);
   document.getElementById("copyBtn").addEventListener("click", function(){
     if (!lastResult) return;
-    var text = "접시 한방 깨기 " + lastResult.broken + "장 격파! (" +
+    var text = "접시 한방 깨기 " + lastResult.broken.toLocaleString("ko-KR") + "장 격파! (" +
       lastResult.score.toFixed(1) + "점) 칭호: " + lastResult.title +
       " — 너는 몇 장 깰 수 있어? #접시한방깨기\nhttps://vivida2026.github.io/jeobsi-hanbang/";
     var note = document.getElementById("copyNote");
