@@ -11,19 +11,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg1:#e8e4fb; --bg2:#dbe7f8;
-    --ink:#2a2456; --sub:#6a6396;
-    --stage1:#37306e; --stage2:#1e1a45;
+    --bg1:#ece5ff; --bg2:#d8ecff;
+    --ink:#2b2358; --sub:#6a6396;
+    --stage1:#4a3d96; --stage2:#171238;
     --card:#ffffff; --line:#ddd6f5;
     --accent:#7c5cd6; --accent2:#9a7bff;
+    --gold:#f5b73d; --coral:#f2604c;
     --good:#2fbf8f; --warn:#f5b73d; --bad:#f2604c;
     --plate-h:clamp(3.5px,0.72dvh,5px);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg1:#16132b; --bg2:#101827;
+      --bg1:#16132b; --bg2:#0f1a2e;
       --ink:#efeaff; --sub:#a79fd1;
-      --stage1:#2c2660; --stage2:#171334;
+      --stage1:#3a2f7d; --stage2:#120e30;
       --card:#221d47; --line:#3a3370;
     }
   }
@@ -32,7 +33,10 @@
   body{
     font-family:"Noto Sans KR",system-ui,sans-serif;
     color:var(--ink);
-    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    background:
+      radial-gradient(560px 380px at 88% -6%,rgba(255,205,120,.38),rgba(255,205,120,0) 62%),
+      radial-gradient(520px 420px at -12% 30%,rgba(154,123,255,.28),rgba(154,123,255,0) 62%),
+      linear-gradient(165deg,var(--bg1),var(--bg2));
     min-height:100dvh;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
@@ -47,29 +51,55 @@
   header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   h1{
     font-family:"Jua",sans-serif;font-weight:400;
-    font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;
+    font-size:clamp(34px,9vw,44px);line-height:1.05;margin:0;
     letter-spacing:.5px;
+    text-shadow:0 2px 0 rgba(255,255,255,.45);
   }
-  h1 .bang{color:var(--accent)}
-  .tagline{margin:4px 0 0;color:var(--sub);font-size:14px;font-weight:500}
+  h1 .bang{
+    background:linear-gradient(92deg,#e84e35,#e8930c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .tagline{
+    display:inline-block;margin:7px 0 0;color:var(--sub);
+    font-size:13.5px;font-weight:700;
+    background:color-mix(in srgb,var(--card) 62%,transparent);
+    border:1.5px solid var(--line);border-radius:999px;padding:4px 11px;
+  }
   .best{
     flex:none;text-align:center;
     background:var(--card);border:1.5px solid var(--line);
-    border-radius:14px;padding:7px 12px;min-width:96px;
+    border-radius:18px;padding:8px 13px;min-width:100px;
+    box-shadow:0 8px 20px rgba(60,40,140,.14);
   }
-  .best small{display:block;color:var(--sub);font-size:11px;font-weight:700}
-  .best strong{font-family:"Jua",sans-serif;font-weight:400;font-size:20px;line-height:1.1}
+  .best small{display:block;color:var(--sub);font-size:11px;font-weight:900;letter-spacing:.6px}
+  .best strong{font-family:"Jua",sans-serif;font-weight:400;font-size:22px;line-height:1.1;color:var(--accent)}
   .best strong span{font-size:13px;color:var(--sub)}
 
   /* ---------- stage ---------- */
   .stage{
     position:relative;flex:1;min-height:330px;
-    border-radius:24px;overflow:hidden;
+    border-radius:28px;overflow:hidden;
     background:
-      radial-gradient(ellipse 75% 55% at 50% 30%,rgba(255,240,200,.28),rgba(255,240,200,0) 70%),
-      radial-gradient(ellipse 120% 90% at 50% 0%,var(--stage1),var(--stage2) 75%);
-    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),0 14px 30px rgba(30,20,80,.25);
+      radial-gradient(ellipse 78% 52% at 50% 26%,rgba(255,236,190,.34),rgba(255,236,190,0) 70%),
+      radial-gradient(ellipse 130% 95% at 50% -10%,var(--stage1),var(--stage2) 78%);
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 -30px 50px rgba(5,2,30,.45),0 18px 36px rgba(30,20,80,.32);
     display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  }
+  .stage::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      radial-gradient(circle,rgba(255,255,255,.95) 1px,rgba(255,255,255,0) 1.7px),
+      radial-gradient(circle,rgba(255,217,138,.9) 1.2px,rgba(255,217,138,0) 2px);
+    background-size:97px 79px,131px 107px;
+    background-position:12px 18px,54px 40px;
+    opacity:.38;
+  }
+  .stage::after{
+    content:"";position:absolute;top:0;left:50%;z-index:1;pointer-events:none;
+    width:360px;max-width:92%;height:78%;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(255,228,165,.30),rgba(255,228,165,0) 85%);
+    clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);
   }
   .stage.shake{animation:shake .45s ease}
   @keyframes shake{
@@ -80,33 +110,63 @@
   }
   .count-chip{
     position:absolute;top:12px;left:12px;z-index:5;
-    background:rgba(20,16,50,.55);color:#fff;
-    border:1px solid rgba(255,255,255,.25);
-    border-radius:999px;padding:6px 13px;
-    font-size:13px;font-weight:700;backdrop-filter:blur(4px);
+    background:rgba(18,13,48,.58);color:#fff;
+    border:1px solid rgba(255,217,138,.45);
+    border-radius:999px;padding:6px 14px;
+    font-size:13px;font-weight:700;backdrop-filter:blur(5px);
+    box-shadow:0 6px 16px rgba(5,2,30,.35);
   }
-  .count-chip b{font-family:"Jua",sans-serif;font-weight:400;font-size:17px;color:#ffd98a}
+  .count-chip b{font-family:"Jua",sans-serif;font-weight:400;font-size:18px;color:#ffd98a}
   .sound-btn{
     position:absolute;top:12px;right:12px;z-index:5;
     min-height:36px;min-width:64px;
-    background:rgba(20,16,50,.55);color:#fff;
-    border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    background:rgba(18,13,48,.58);color:#fff;
+    border:1px solid rgba(255,255,255,.3);border-radius:999px;
     font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
-    padding:6px 12px;
+    padding:6px 12px;backdrop-filter:blur(5px);
   }
+  .hidden-hint{
+    position:absolute;top:56px;left:50%;z-index:5;
+    transform:translateX(-50%) translateY(-4px);
+    background:linear-gradient(180deg,#ffe3a1,#ffc95e);color:#5c3a05;
+    border-radius:999px;padding:6px 15px;white-space:nowrap;
+    font-family:"Jua",sans-serif;font-size:15px;
+    box-shadow:0 8px 20px rgba(245,183,61,.45);
+    opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;
+  }
+  .hidden-hint.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .power-flash{
+    position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse 80% 65% at 50% 42%,rgba(255,246,214,.98),rgba(255,201,94,.55) 55%,rgba(255,201,94,0) 78%);
+  }
+  .power-flash.boom{animation:flashboom .75s ease forwards}
+  @keyframes flashboom{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
   .tower-wrap{position:relative;width:230px;margin-bottom:0;z-index:2}
-  .tower{display:flex;flex-direction:column;align-items:center}
+  .tower{display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+  .power-aura{
+    position:absolute;left:50%;top:-30px;z-index:0;
+    width:250px;height:250px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(255,217,138,.85),rgba(245,183,61,.38) 46%,rgba(245,183,61,0) 72%);
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
   .plate{
-    width:208px;height:calc(var(--plate-h) + 6px);
+    width:216px;height:calc(var(--plate-h) + 7px);
     margin-bottom:-5px;border-radius:50%;
     background:radial-gradient(ellipse at center,
       #ffffff 0%,#f4f6fb 42%,
       var(--rim) 46%,var(--rim) 60%,
       #ffffff 64%,#eef1f8 80%,
       var(--rim) 92%,var(--rim) 100%);
-    box-shadow:0 2px 3px rgba(10,5,40,.45),inset 0 -3px 5px rgba(90,90,140,.35),inset 0 2px 3px rgba(255,255,255,.9);
+    box-shadow:0 2px 4px rgba(10,5,40,.5),inset 0 -3px 5px rgba(90,90,140,.35),inset 0 2px 3px rgba(255,255,255,.95);
     position:relative;
     transition:transform .12s ease;
+  }
+  .plate::before{
+    content:"";position:absolute;left:13%;top:6%;width:42%;height:44%;
+    border-radius:50%;
+    background:radial-gradient(ellipse,rgba(255,255,255,.42),rgba(255,255,255,0) 72%);
+    pointer-events:none;
   }
   .plate.cracked::after{
     content:"";position:absolute;inset:8% 12%;
@@ -125,15 +185,17 @@
   .tower.sway{animation:sway 3.6s ease-in-out infinite;transform-origin:50% 100%}
   @keyframes sway{0%,100%{transform:rotate(-.35deg)}50%{transform:rotate(.35deg)}}
   .stand{
-    width:150px;height:26px;margin:8px auto 0;
-    background:linear-gradient(180deg,#a06a3c,#7c4f27);
+    width:156px;height:27px;margin:8px auto 0;position:relative;z-index:1;
+    background:linear-gradient(180deg,#c98a4b,#8a5a33 55%,#6e4525);
     clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);
     box-shadow:0 4px 8px rgba(0,0,0,.35);
   }
   .table{
-    width:100%;height:34px;z-index:1;
-    background:linear-gradient(180deg,#8a5a33 0,#6e4525 18%,#54331a 100%);
-    box-shadow:0 -3px 10px rgba(0,0,0,.35);
+    width:100%;height:36px;z-index:1;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,220,170,.05) 0 46px,rgba(0,0,0,.06) 46px 48px),
+      linear-gradient(180deg,#a06a3c 0,#7c4f27 20%,#54331a 100%);
+    box-shadow:inset 0 2px 0 rgba(255,224,178,.5),0 -3px 12px rgba(0,0,0,.4);
     position:relative;
   }
   .table::before{
@@ -170,15 +232,17 @@
   /* ---------- gauges ---------- */
   .gauges{
     background:var(--card);border:1.5px solid var(--line);
-    border-radius:18px;padding:12px 16px 13px;
-    display:flex;flex-direction:column;gap:11px;
+    border-radius:20px;padding:14px 16px 13px;
+    display:flex;flex-direction:column;gap:12px;
+    box-shadow:0 10px 24px rgba(60,40,140,.13);
   }
   .gauge-row{display:flex;align-items:center;gap:10px}
   .gauge-label{flex:none;width:52px;font-size:13px;font-weight:900}
   .gauge-val{flex:none;width:52px;text-align:right;font-family:"Jua",sans-serif;font-size:17px}
   .track{
-    position:relative;flex:1;height:20px;border-radius:999px;
+    position:relative;flex:1;height:22px;border-radius:999px;
     background:color-mix(in srgb,var(--ink) 10%,transparent);
+    box-shadow:inset 0 2px 5px rgba(40,25,100,.22);
     overflow:visible;
   }
   .power-fill{
@@ -216,17 +280,18 @@
 
   /* ---------- button ---------- */
   .hit-btn{
-    min-height:68px;border:none;border-radius:20px;cursor:pointer;
-    font-family:"Jua",sans-serif;font-size:25px;letter-spacing:.5px;color:#fff;
-    background:linear-gradient(180deg,var(--accent2),var(--accent));
-    box-shadow:0 8px 0 #55379e,0 16px 26px rgba(90,60,180,.35);
+    min-height:70px;border:none;border-radius:22px;cursor:pointer;
+    font-family:"Jua",sans-serif;font-size:26px;letter-spacing:.5px;color:#fff;
+    background:linear-gradient(180deg,#ff9a5c,var(--coral) 72%);
+    box-shadow:0 8px 0 #b23a28,0 18px 30px rgba(242,96,76,.38),inset 0 2px 0 rgba(255,255,255,.45);
+    text-shadow:0 2px 0 rgba(140,40,20,.35);
     touch-action:none;user-select:none;-webkit-user-select:none;
     transition:transform .08s ease,box-shadow .08s ease,filter .15s ease;
   }
   .hit-btn.charging{
     transform:translateY(6px);
-    box-shadow:0 2px 0 #55379e,0 8px 16px rgba(90,60,180,.35);
-    filter:brightness(1.1);
+    box-shadow:0 2px 0 #b23a28,0 10px 20px rgba(242,96,76,.38),inset 0 2px 0 rgba(255,255,255,.45);
+    filter:brightness(1.12) saturate(1.15);
   }
   .hit-btn:disabled{opacity:.55;cursor:default}
   .howto{margin:0;text-align:center;color:var(--sub);font-size:13px;font-weight:500;line-height:1.5}
@@ -241,19 +306,47 @@
   }
   .result-backdrop.show{display:flex}
   .result-card{
-    width:100%;max-width:420px;background:var(--card);
-    border-radius:26px;padding:24px 22px 20px;text-align:center;
-    box-shadow:0 24px 50px rgba(10,5,40,.45);
+    width:100%;max-width:420px;
+    background:
+      radial-gradient(150px 100px at 102% -2%,rgba(245,183,61,.34),rgba(245,183,61,0) 70%),
+      radial-gradient(150px 100px at -2% 102%,rgba(154,123,255,.30),rgba(154,123,255,0) 70%),
+      linear-gradient(90deg,var(--gold),var(--coral),var(--accent2)) top/100% 8px no-repeat,
+      var(--card);
+    border:2px solid color-mix(in srgb,var(--gold) 55%,var(--line));
+    border-radius:28px;padding:28px 22px 20px;text-align:center;
+    box-shadow:0 26px 54px rgba(10,5,40,.5);
     animation:cardin .45s cubic-bezier(.2,1.4,.4,1);
     max-height:100%;overflow-y:auto;
   }
   @keyframes cardin{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
-  .result-kicker{font-size:13px;font-weight:900;color:var(--accent);letter-spacing:1px}
+  .result-kicker{
+    display:inline-block;font-size:13px;font-weight:900;color:var(--accent);
+    letter-spacing:1px;background:color-mix(in srgb,var(--accent) 12%,transparent);
+    border-radius:999px;padding:5px 14px;
+  }
   .result-count{
-    font-family:"Jua",sans-serif;font-size:76px;line-height:1.05;margin:2px 0 0;
+    font-family:"Jua",sans-serif;font-size:82px;line-height:1.05;margin:6px 0 0;
+  }
+  .result-count #brokenNum{
+    background:linear-gradient(94deg,#e84e35,#e8930c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
   }
   .result-count span{font-size:30px;color:var(--sub)}
-  .result-title{font-family:"Jua",sans-serif;font-size:27px;margin:2px 0 0}
+  .result-title{font-family:"Jua",sans-serif;font-size:31px;margin:2px 0 0}
+  .power-banner{
+    display:none;margin:14px 0 0;padding:11px 12px;border-radius:16px;
+    font-family:"Jua",sans-serif;font-size:20px;letter-spacing:.4px;
+    color:#5c3a05;background:linear-gradient(92deg,#ffe3a1,var(--gold),#ffe3a1);
+    box-shadow:0 10px 22px rgba(245,183,61,.45),inset 0 2px 0 rgba(255,255,255,.7);
+  }
+  .power-banner.show{display:block;animation:bannerpop .55s cubic-bezier(.2,1.5,.4,1)}
+  .power-banner.missed{
+    font-size:15.5px;color:var(--sub);
+    background:color-mix(in srgb,var(--accent) 10%,transparent);
+    box-shadow:none;
+  }
+  @keyframes bannerpop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+  .byline{margin:13px 0 0;font-size:12px;font-weight:500;color:var(--sub);opacity:.75}
   .result-comment{margin:8px 0 0;color:var(--sub);font-size:14.5px;line-height:1.55;font-weight:500}
   .stat-grid{
     display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 4px;
@@ -263,13 +356,13 @@
     border-radius:14px;padding:9px 4px;
   }
   .stat small{display:block;font-size:11px;font-weight:900;color:var(--sub)}
-  .stat strong{font-family:"Jua",sans-serif;font-weight:400;font-size:20px}
+  .stat strong{font-family:"Jua",sans-serif;font-weight:400;font-size:21px;color:var(--accent)}
   .result-btns{display:flex;flex-direction:column;gap:9px;margin-top:16px}
   .btn-copy,.btn-retry{
     min-height:54px;border-radius:16px;cursor:pointer;
     font-family:"Jua",sans-serif;font-size:19px;letter-spacing:.4px;
   }
-  .btn-copy{border:none;color:#fff;background:linear-gradient(180deg,var(--accent2),var(--accent));box-shadow:0 5px 0 #55379e}
+  .btn-copy{border:none;color:#fff;background:linear-gradient(180deg,#ff9a5c,var(--coral) 75%);box-shadow:0 5px 0 #b23a28;text-shadow:0 1px 0 rgba(140,40,20,.35)}
   .btn-retry{background:transparent;color:var(--ink);border:2px solid var(--line)}
   .copy-note{min-height:18px;font-size:12.5px;color:var(--good);font-weight:700;margin-top:8px}
 
@@ -299,9 +392,12 @@
   <section class="stage" id="stage" aria-label="접시 탑">
     <div class="count-chip"><span id="countLabel">접시</span> <b id="remainCount">∞</b>장</div>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">소리 켬</button>
+    <div class="hidden-hint" id="hiddenHint"></div>
+    <div class="power-flash" id="powerFlash"></div>
     <canvas id="shards"></canvas>
     <div class="impact-word" id="impactWord">쾅!</div>
     <div class="tower-wrap">
+      <div class="power-aura" id="powerAura"></div>
       <svg class="mallet" id="mallet" viewBox="0 0 178 178" aria-hidden="true">
         <!-- handle -->
         <line x1="56" y1="56" x2="154" y2="154" stroke="#b07a45" stroke-width="16" stroke-linecap="round"/>
@@ -312,6 +408,7 @@
           <rect x="14" y="26" width="76" height="16" rx="8" fill="#a06a3c"/>
           <rect x="14" y="62" width="76" height="16" rx="8" fill="#6e4525"/>
           <rect x="44" y="26" width="16" height="52" fill="#7c4f27" opacity=".65"/>
+          <rect x="14" y="43" width="76" height="9" fill="#f5b73d"/>
         </g>
       </svg>
       <div class="tower sway" id="tower"></div>
@@ -342,7 +439,7 @@
   </section>
 
   <button class="hit-btn" id="hitBtn" type="button">꾹 눌러 힘 모으기</button>
-  <p class="howto"><b>꾹 누르고 있다가</b> 딱 맞는 순간에 놓으세요.<br>너무 오래 버티면 손이 떨려요!</p>
+  <p class="howto"><b>꾹 누르고 있다가</b> 딱 맞는 순간에 놓으세요. 너무 오래 버티면 손이 떨려요!<br>가끔 <b>숨은 파괴력</b>이 깨어나요. 언제인지는 비밀!</p>
 
   <div class="result-backdrop" id="resultBackdrop">
     <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
@@ -350,16 +447,18 @@
       <div class="result-count"><span id="brokenNum">0</span><span>장 격파!</span></div>
       <div class="result-title" id="resultTitle">접시 파괴자</div>
       <p class="result-comment" id="resultComment"></p>
+      <div class="power-banner" id="powerBanner"></div>
       <div class="stat-grid">
         <div class="stat"><small>점수</small><strong id="statScore">0점</strong></div>
         <div class="stat"><small>힘</small><strong id="statPower">0%</strong></div>
         <div class="stat"><small>정확도</small><strong id="statAim">0%</strong></div>
       </div>
       <div class="result-btns">
-        <button class="btn-copy" id="copyBtn" type="button">기록 문구 복사하기</button>
+        <button class="btn-copy" id="copyBtn" type="button">트위터 문구 복사하기</button>
         <button class="btn-retry" id="retryBtn" type="button">다시 한방!</button>
       </div>
       <div class="copy-note" id="copyNote" aria-live="polite"></div>
+      <p class="byline">by 정원</p>
     </div>
   </div>
 </div>
@@ -384,6 +483,9 @@
   var backdrop = document.getElementById("resultBackdrop");
   var canvas = document.getElementById("shards");
   var ctx = canvas.getContext("2d");
+  var hiddenHint = document.getElementById("hiddenHint");
+  var powerAura = document.getElementById("powerAura");
+  var powerFlash = document.getElementById("powerFlash");
 
   var state = "idle"; // idle | charging | struck
   var chargeStart = 0, rafId = null;
@@ -392,6 +494,22 @@
   var soundOn = true, audioCtx = null;
   var lastResult = null;
   var plates = [];
+  var hiddenPower = null; // 이번 판에 숨어 있는 파괴력 (판마다 새로 정해짐)
+
+  function rollHiddenPower(){
+    var r = Math.random(), hp;
+    if (r < 0.015)     hp = {tier:4, name:"전설의 파괴력",   mult:8 + Math.random() * 4,   hintAt:700,  hint:"뭔가 엄청난 게 꿈틀거린다…!"};
+    else if (r < 0.07) hp = {tier:3, name:"대각성 파괴력",   mult:4 + Math.random() * 1.5, hintAt:1000, hint:"어라… 뭔가 꿈틀거린다?"};
+    else if (r < 0.20) hp = {tier:2, name:"각성 파괴력",     mult:2.2 + Math.random(),     hintAt:1500, hint:"어라… 뭔가 꿈틀거린다?"};
+    else if (r < 0.45) hp = {tier:1, name:"꿈틀대는 파괴력", mult:1.4 + Math.random() * 0.5, hintAt:2200, hint:"손끝이 간질간질하다…?"};
+    else               hp = {tier:0, name:"",                mult:1,                        hintAt:Infinity, hint:""};
+    hp.mult = Math.round(hp.mult * 10) / 10;
+    hp.hintShown = hp.tier > 0 && Math.random() < 0.7; // 힌트는 가끔만
+    hiddenPower = hp;
+    hiddenHint.textContent = hp.hint;
+    hiddenHint.classList.remove("show");
+    powerAura.style.opacity = "0";
+  }
 
   function buildTower(){
     tower.innerHTML = "";
@@ -431,7 +549,7 @@
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   }
 
-  function playCrash(broken){
+  function playCrash(broken, tier){
     if (!soundOn || !audioCtx) return;
     var t = audioCtx.currentTime;
     // low thud
@@ -461,6 +579,22 @@
         src.start(start);
       })(i);
     }
+    // 숨은 파괴력이 깨어나면 반짝이는 상승음
+    if (tier > 0){
+      var notes = [660, 880, 1100, 1320, 1760];
+      for (var k = 0; k < Math.min(notes.length, tier + 2); k++){
+        (function(k){
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.value = notes[k];
+          var st = t + 0.06 + k * 0.08;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(0.14, st + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, st + 0.34);
+          o.connect(g).connect(audioCtx.destination);
+          o.start(st); o.stop(st + 0.38);
+        })(k);
+      }
+    }
   }
 
   function sizeCanvas(){
@@ -469,14 +603,14 @@
   }
 
   var particles = [], particleRaf = null;
-  function spawnShards(broken){
+  function spawnShards(broken, tier){
     sizeCanvas();
     var stageRect = stage.getBoundingClientRect();
     for (var i = 0; i < broken; i++){
       var r = plates[i].getBoundingClientRect();
       var cx = r.left - stageRect.left + r.width / 2;
       var cy = r.top - stageRect.top + r.height / 2;
-      var n = 7;
+      var n = tier > 0 ? 12 : 7;
       for (var j = 0; j < n; j++){
         var ang = Math.random() * Math.PI * 2;
         var spd = 1.2 + Math.random() * 4.2;
@@ -490,7 +624,8 @@
           vr: (Math.random() - 0.5) * 0.35,
           life: 1,
           decay: 0.012 + Math.random() * 0.014,
-          color: Math.random() < 0.55 ? "#ffffff" : RIMS[i % RIMS.length]
+          color: Math.random() < 0.5 ? "#ffffff" :
+            (tier > 0 && Math.random() < 0.65 ? "#ffd98a" : RIMS[i % RIMS.length])
         });
       }
     }
@@ -548,6 +683,13 @@
     var pull = -14 - power * 0.34;
     var shake = power > 82 ? (Math.random() - 0.5) * 3.2 : 0;
     mallet.style.transform = "rotate(" + (pull + shake) + "deg)";
+    if (hiddenPower && hiddenPower.hintShown && t > hiddenPower.hintAt){
+      hiddenHint.classList.add("show");
+      var glow = Math.min(1, (t - hiddenPower.hintAt) / 900);
+      powerAura.style.opacity = String(glow * (0.35 + hiddenPower.tier * 0.16));
+      var pulse = 1 + Math.sin(t / 160) * 0.06;
+      powerAura.style.transform = "translate(-50%,-50%) scale(" + pulse + ")";
+    }
     if (t > 6500){ strike(); return; } // 힘이 빠져 저절로 내려침
     rafId = requestAnimationFrame(chargeLoop);
   }
@@ -565,6 +707,9 @@
   }
 
   function gradeFor(broken, perfect){
+    if (broken >= 10000) return {title:"전설의 파격왕", rarity:"희귀도 0.1%", comment:"숨은 파괴력이 폭발했어요. 이 숫자는 평생 자랑거리예요!"};
+    if (broken >= 5000) return {title:"파격의 화신", rarity:"희귀도 0.5%", comment:"탑이 통째로 사라졌어요. 트위터에 올려도 아무도 못 따라와요!"};
+    if (broken >= 2500) return {title:"탑을 지운 사람", rarity:"희귀도 1%", comment:"끝없던 접시 탑이 한 방에 무너졌어요. 대단해요!"};
     if (perfect) return {title:"완벽한 한방!", rarity:"희귀도 1%", comment:"힘도 정확도도 딱 맞았어요. 끝없이 쌓인 접시가 와르르 깨져 나갔습니다!"};
     if (broken >= 850) return {title:"천하제일 격파왕", rarity:"희귀도 2%", comment:"믿기 힘든 숫자예요! 이 기록, 자랑해도 됩니다."};
     if (broken >= 650) return {title:"접시 파괴자", rarity:"희귀도 5%", comment:"탑이 크게 무너졌어요. 조금만 더 정확하면 천 장도 보여요!"};
@@ -583,21 +728,33 @@
     hitBtn.classList.remove("charging");
     hitBtn.disabled = true;
     hitBtn.textContent = "한방 날리는 중…";
+    hiddenHint.classList.remove("show");
+    powerAura.style.opacity = "0";
 
     var accScore = Math.max(0, 100 - Math.abs(needlePos) * 2);
     var effective = power * (0.55 + 0.45 * accScore / 100);
     var perfect = power >= 96 && Math.abs(needlePos) <= 5;
-    var broken = Math.round(Math.pow(effective, 3) / 1000);
-    if (perfect) broken = Math.round(broken * 1.5);
-    if (power < 6) broken = 0;
+    var baseBroken = Math.round(Math.pow(effective, 3) / 1000);
+    if (perfect) baseBroken = Math.round(baseBroken * 1.5);
+    if (power < 6) baseBroken = 0;
+    // 숨은 파괴력은 제대로 맞혀야 깨어난다
+    var awakened = hiddenPower.tier > 0 && effective >= 45 && baseBroken > 0;
+    var missed = hiddenPower.tier > 0 && !awakened && baseBroken > 0;
+    var broken = awakened ? Math.round(baseBroken * hiddenPower.mult) : baseBroken;
     var visualBroken = broken === 0 ? 0 :
       Math.max(1, Math.min(VISIBLE, Math.round(VISIBLE * effective / 100)));
+    if (awakened){
+      visualBroken = Math.min(VISIBLE, Math.max(visualBroken,
+        Math.round(VISIBLE * Math.min(1, effective / 100 * (1 + (hiddenPower.mult - 1) * 0.35)))));
+    }
     if (perfect) visualBroken = VISIBLE;
     var score = Math.round(effective * 10) / 10;
     if (perfect) score = 100;
     var grade = gradeFor(broken, perfect);
     lastResult = {broken:broken, score:score, power:Math.round(power),
-                  acc:Math.round(accScore), title:grade.title, perfect:perfect};
+                  acc:Math.round(accScore), title:grade.title, perfect:perfect,
+                  awakened:awakened, missed:missed,
+                  mult:hiddenPower.mult, powerName:hiddenPower.name};
 
     // mallet swing
     mallet.classList.add("strike");
@@ -606,14 +763,19 @@
     setTimeout(function(){
       // impact
       stage.classList.remove("shake"); void stage.offsetWidth;
-      if (visualBroken >= 6) stage.classList.add("shake");
-      impactWord.textContent = broken >= 600 ? "콰앙!!" : broken >= 250 ? "쾅!" : broken >= 80 ? "쩍!" : "톡";
+      if (visualBroken >= 6 || awakened) stage.classList.add("shake");
+      impactWord.textContent = (awakened && hiddenPower.mult >= 4) ? "파격!!" :
+        broken >= 600 ? "콰앙!!" : broken >= 250 ? "쾅!" : broken >= 80 ? "쩍!" : "톡";
       countLabel.textContent = "격파";
       remainCount.textContent = "0";
       impactWord.classList.remove("pop"); void impactWord.offsetWidth;
       impactWord.classList.add("pop");
-      playCrash(broken);
-      spawnShards(visualBroken);
+      if (awakened){
+        powerFlash.classList.remove("boom"); void powerFlash.offsetWidth;
+        powerFlash.classList.add("boom");
+      }
+      playCrash(broken, awakened ? hiddenPower.tier : 0);
+      spawnShards(visualBroken, awakened ? hiddenPower.tier : 0);
 
       for (var i = 0; i < visualBroken; i++){
         (function(i){
@@ -648,6 +810,17 @@
     document.getElementById("statPower").textContent = lastResult.power + "%";
     document.getElementById("statAim").textContent = lastResult.acc + "%";
     document.getElementById("copyNote").textContent = "";
+    var banner = document.getElementById("powerBanner");
+    if (lastResult.awakened){
+      banner.textContent = "✦ 숨은 파괴력 각성! ×" + lastResult.mult.toFixed(1) + " ✦";
+      banner.className = "power-banner show";
+    } else if (lastResult.missed){
+      banner.textContent = "아깝다! 숨은 파괴력 ×" + lastResult.mult.toFixed(1) + "이 잠든 채 지나갔어요";
+      banner.className = "power-banner show missed";
+    } else {
+      banner.textContent = "";
+      banner.className = "power-banner";
+    }
     backdrop.classList.add("show");
     document.getElementById("retryBtn").focus();
   }
@@ -655,6 +828,7 @@
   function retry(){
     backdrop.classList.remove("show");
     buildTower();
+    rollHiddenPower();
     tower.classList.add("sway");
     resetGauges();
     resetMallet();
@@ -686,9 +860,15 @@
   document.getElementById("retryBtn").addEventListener("click", retry);
   document.getElementById("copyBtn").addEventListener("click", function(){
     if (!lastResult) return;
-    var text = "접시 한방 깨기 " + lastResult.broken.toLocaleString("ko-KR") + "장 격파! (" +
-      lastResult.score.toFixed(1) + "점) 칭호: " + lastResult.title +
-      " — 너는 몇 장 깰 수 있어? #접시한방깨기\nhttps://vivida2026.github.io/jeobsi-hanbang/";
+    var lines = [
+      "접시 한방 깨기, 단 한 방에 " + lastResult.broken.toLocaleString("ko-KR") + "장 격파!",
+      "칭호 「" + lastResult.title + "」 · " + lastResult.score.toFixed(1) + "점"
+    ];
+    if (lastResult.awakened){
+      lines.push("숨은 파괴력 ×" + lastResult.mult.toFixed(1) + " 각성!");
+    }
+    lines.push("너는 몇 장 깰 수 있어? #접시한방깨기\nhttps://vivida2026.github.io/jeobsi-hanbang/");
+    var text = lines.join("\n");
     var note = document.getElementById("copyNote");
     function done(){ note.textContent = "기록 문구가 복사됐어요. 붙여넣어 자랑하세요!"; }
     if (navigator.clipboard && navigator.clipboard.writeText){
@@ -714,6 +894,7 @@
 
   window.addEventListener("resize", sizeCanvas);
   buildTower();
+  rollHiddenPower();
   resetGauges();
   sizeCanvas();
 })();
