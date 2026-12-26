@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>접시 한방 깨기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#e8e4fb; --bg2:#dbe7f8;
+    --ink:#2a2456; --sub:#6a6396;
+    --stage1:#37306e; --stage2:#1e1a45;
+    --card:#ffffff; --line:#ddd6f5;
+    --accent:#7c5cd6; --accent2:#9a7bff;
+    --good:#2fbf8f; --warn:#f5b73d; --bad:#f2604c;
+    --plate-h:clamp(11px,2.05dvh,15px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#16132b; --bg2:#101827;
+      --ink:#efeaff; --sub:#a79fd1;
+      --stage1:#2c2660; --stage2:#171334;
+      --card:#221d47; --line:#3a3370;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .app{
+    position:relative;
+    max-width:560px;margin:0 auto;
+    min-height:100dvh;
+    display:flex;flex-direction:column;
+    padding:14px 16px 16px;
+    gap:10px;
+  }
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  h1{
+    font-family:"Jua",sans-serif;font-weight:400;
+    font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0;
+    letter-spacing:.5px;
+  }
+  h1 .bang{color:var(--accent)}
+  .tagline{margin:4px 0 0;color:var(--sub);font-size:14px;font-weight:500}
+  .best{
+    flex:none;text-align:center;
+    background:var(--card);border:1.5px solid var(--line);
+    border-radius:14px;padding:7px 12px;min-width:78px;
+  }
+  .best small{display:block;color:var(--sub);font-size:11px;font-weight:700}
+  .best strong{font-family:"Jua",sans-serif;font-weight:400;font-size:20px;line-height:1.1}
+  .best strong span{font-size:13px;color:var(--sub)}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;flex:1;min-height:330px;
+    border-radius:24px;overflow:hidden;
+    background:
+      radial-gradient(ellipse 75% 55% at 50% 30%,rgba(255,240,200,.28),rgba(255,240,200,0) 70%),
+      radial-gradient(ellipse 120% 90% at 50% 0%,var(--stage1),var(--stage2) 75%);
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),0 14px 30px rgba(30,20,80,.25);
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  }
+  .stage.shake{animation:shake .45s ease}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0)}
+    15%{transform:translate(-6px,3px)}30%{transform:translate(6px,-2px)}
+    45%{transform:translate(-5px,-3px)}60%{transform:translate(4px,2px)}
+    75%{transform:translate(-2px,1px)}
+  }
+  .count-chip{
+    position:absolute;top:12px;left:12px;z-index:5;
+    background:rgba(20,16,50,.55);color:#fff;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:6px 13px;
+    font-size:13px;font-weight:700;backdrop-filter:blur(4px);
+  }
+  .count-chip b{font-family:"Jua",sans-serif;font-weight:400;font-size:17px;color:#ffd98a}
+  .sound-btn{
+    position:absolute;top:12px;right:12px;z-index:5;
+    min-height:36px;min-width:64px;
+    background:rgba(20,16,50,.55);color:#fff;
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    padding:6px 12px;
+  }
+  .tower-wrap{position:relative;width:230px;margin-bottom:0;z-index:2}
+  .tower{display:flex;flex-direction:column;align-items:center}
+  .plate{
+    width:208px;height:calc(var(--plate-h) + 7px);
+    margin-bottom:-6px;border-radius:50%;
+    background:radial-gradient(ellipse at center,
+      #ffffff 0%,#f4f6fb 42%,
+      var(--rim) 46%,var(--rim) 60%,
+      #ffffff 64%,#eef1f8 80%,
+      var(--rim) 92%,var(--rim) 100%);
+    box-shadow:0 2px 3px rgba(10,5,40,.45),inset 0 -3px 5px rgba(90,90,140,.35),inset 0 2px 3px rgba(255,255,255,.9);
+    position:relative;
+    transition:transform .12s ease;
+  }
+  .plate.cracked::after{
+    content:"";position:absolute;inset:8% 12%;
+    background:
+      linear-gradient(112deg,transparent 46%,rgba(40,35,80,.75) 47%,rgba(40,35,80,.75) 49%,transparent 50%),
+      linear-gradient(38deg,transparent 58%,rgba(40,35,80,.6) 59%,rgba(40,35,80,.6) 61%,transparent 62%),
+      linear-gradient(165deg,transparent 38%,rgba(40,35,80,.55) 39%,rgba(40,35,80,.55) 41%,transparent 42%);
+    border-radius:50%;
+  }
+  .plate.broken{animation:platebreak .55s ease forwards}
+  @keyframes platebreak{
+    0%{opacity:1}
+    35%{opacity:1;transform:translate(var(--fly,0px),6px) rotate(var(--tilt,4deg)) scaleY(.55)}
+    100%{opacity:0;transform:translate(var(--fly,0px),34px) rotate(var(--tilt,4deg)) scaleY(.25)}
+  }
+  .tower.sway{animation:sway 3.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes sway{0%,100%{transform:rotate(-.35deg)}50%{transform:rotate(.35deg)}}
+  .stand{
+    width:150px;height:26px;margin:8px auto 0;
+    background:linear-gradient(180deg,#a06a3c,#7c4f27);
+    clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);
+    box-shadow:0 4px 8px rgba(0,0,0,.35);
+  }
+  .table{
+    width:100%;height:34px;z-index:1;
+    background:linear-gradient(180deg,#8a5a33 0,#6e4525 18%,#54331a 100%);
+    box-shadow:0 -3px 10px rgba(0,0,0,.35);
+    position:relative;
+  }
+  .table::before{
+    content:"";position:absolute;left:50%;top:3px;transform:translateX(-50%);
+    width:270px;height:14px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);
+  }
+  .mallet{
+    position:absolute;width:178px;height:178px;z-index:4;
+    left:58px;bottom:calc(100% - 58px);
+    transform-origin:88% 88%;
+    transform:rotate(-14deg);
+    pointer-events:none;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));
+    will-change:transform;
+  }
+  .mallet.strike{transition:transform .16s cubic-bezier(.55,-0.1,.8,.4)}
+  .impact-word{
+    position:absolute;z-index:6;left:50%;top:16%;
+    transform:translate(-50%,-50%) scale(.4) rotate(-6deg);
+    font-family:"Jua",sans-serif;font-size:64px;color:#ffd98a;
+    text-shadow:0 3px 0 #b3541e,0 8px 22px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;white-space:nowrap;
+  }
+  .impact-word.pop{animation:pop .9s ease forwards}
+  @keyframes pop{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-6deg)}
+    22%{opacity:1;transform:translate(-50%,-58%) scale(1.15) rotate(2deg)}
+    45%{transform:translate(-50%,-62%) scale(1) rotate(0deg)}
+    100%{opacity:0;transform:translate(-50%,-85%) scale(1.02)}
+  }
+  #shards{position:absolute;inset:0;z-index:3;pointer-events:none}
+
+  /* ---------- gauges ---------- */
+  .gauges{
+    background:var(--card);border:1.5px solid var(--line);
+    border-radius:18px;padding:12px 16px 13px;
+    display:flex;flex-direction:column;gap:11px;
+  }
+  .gauge-row{display:flex;align-items:center;gap:10px}
+  .gauge-label{flex:none;width:52px;font-size:13px;font-weight:900}
+  .gauge-val{flex:none;width:52px;text-align:right;font-family:"Jua",sans-serif;font-size:17px}
+  .track{
+    position:relative;flex:1;height:20px;border-radius:999px;
+    background:color-mix(in srgb,var(--ink) 10%,transparent);
+    overflow:visible;
+  }
+  .power-fill{
+    position:absolute;left:0;top:0;bottom:0;width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#37c978,#f5d13d 62%,#f5822e 84%,#f2604c);
+  }
+  .sweet{
+    position:absolute;top:-4px;bottom:-4px;left:88%;width:12%;
+    border:2.5px solid var(--bad);border-radius:8px;
+    pointer-events:none;
+  }
+  .sweet::after{
+    content:"최고";position:absolute;top:-17px;right:0;
+    font-size:10px;font-weight:900;color:var(--bad);white-space:nowrap;
+  }
+  .aim-track{height:20px}
+  .aim-center{
+    position:absolute;top:0;bottom:0;left:44%;width:12%;
+    background:var(--good);opacity:.55;border-radius:6px;
+  }
+  .aim-mid{
+    position:absolute;top:-3px;bottom:-3px;left:50%;width:2px;
+    background:var(--good);transform:translateX(-50%);
+  }
+  .needle{
+    position:absolute;top:50%;left:50%;
+    width:22px;height:22px;border-radius:50%;
+    background:#fff;border:4px solid var(--accent);
+    transform:translate(-50%,-50%);
+    box-shadow:0 2px 6px rgba(30,20,80,.35);
+    z-index:2;
+  }
+  .gauge-hint{font-size:12px;color:var(--sub);font-weight:500;text-align:center;margin-top:-3px}
+
+  /* ---------- button ---------- */
+  .hit-btn{
+    min-height:68px;border:none;border-radius:20px;cursor:pointer;
+    font-family:"Jua",sans-serif;font-size:25px;letter-spacing:.5px;color:#fff;
+    background:linear-gradient(180deg,var(--accent2),var(--accent));
+    box-shadow:0 8px 0 #55379e,0 16px 26px rgba(90,60,180,.35);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:transform .08s ease,box-shadow .08s ease,filter .15s ease;
+  }
+  .hit-btn.charging{
+    transform:translateY(6px);
+    box-shadow:0 2px 0 #55379e,0 8px 16px rgba(90,60,180,.35);
+    filter:brightness(1.1);
+  }
+  .hit-btn:disabled{opacity:.55;cursor:default}
+  .howto{margin:0;text-align:center;color:var(--sub);font-size:13px;font-weight:500;line-height:1.5}
+  .howto b{color:var(--ink)}
+
+  /* ---------- result ---------- */
+  .result-backdrop{
+    position:absolute;inset:0;z-index:20;
+    background:rgba(18,13,45,.55);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;
+    padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .result-backdrop.show{display:flex}
+  .result-card{
+    width:100%;max-width:420px;background:var(--card);
+    border-radius:26px;padding:24px 22px 20px;text-align:center;
+    box-shadow:0 24px 50px rgba(10,5,40,.45);
+    animation:cardin .45s cubic-bezier(.2,1.4,.4,1);
+    max-height:100%;overflow-y:auto;
+  }
+  @keyframes cardin{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
+  .result-kicker{font-size:13px;font-weight:900;color:var(--accent);letter-spacing:1px}
+  .result-count{
+    font-family:"Jua",sans-serif;font-size:76px;line-height:1.05;margin:2px 0 0;
+  }
+  .result-count span{font-size:30px;color:var(--sub)}
+  .result-title{font-family:"Jua",sans-serif;font-size:27px;margin:2px 0 0}
+  .result-comment{margin:8px 0 0;color:var(--sub);font-size:14.5px;line-height:1.55;font-weight:500}
+  .stat-grid{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 4px;
+  }
+  .stat{
+    background:color-mix(in srgb,var(--accent) 9%,transparent);
+    border-radius:14px;padding:9px 4px;
+  }
+  .stat small{display:block;font-size:11px;font-weight:900;color:var(--sub)}
+  .stat strong{font-family:"Jua",sans-serif;font-weight:400;font-size:20px}
+  .result-btns{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .btn-copy,.btn-retry{
+    min-height:54px;border-radius:16px;cursor:pointer;
+    font-family:"Jua",sans-serif;font-size:19px;letter-spacing:.4px;
+  }
+  .btn-copy{border:none;color:#fff;background:linear-gradient(180deg,var(--accent2),var(--accent));box-shadow:0 5px 0 #55379e}
+  .btn-retry{background:transparent;color:var(--ink);border:2px solid var(--line)}
+  .copy-note{min-height:18px;font-size:12.5px;color:var(--good);font-weight:700;margin-top:8px}
+
+  @media (prefers-reduced-motion: reduce){
+    .tower.sway{animation:none}
+    .stage.shake{animation:none}
+  }
+  @media (min-width:700px){
+    .app{padding-top:22px}
+    .stage{min-height:420px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>접시 <span class="bang">한방</span> 깨기</h1>
+      <p class="tagline">쌓인 접시 20장, 기회는 단 한 방뿐!</p>
+    </div>
+    <div class="best" aria-label="이번 판 최고 기록">
+      <small>최고 기록</small>
+      <strong id="bestVal">—</strong>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="접시 탑">
+    <div class="count-chip">접시 <b id="remainCount">20</b>장</div>
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">소리 켬</button>
+    <canvas id="shards"></canvas>
+    <div class="impact-word" id="impactWord">쾅!</div>
+    <div class="tower-wrap">
+      <svg class="mallet" id="mallet" viewBox="0 0 178 178" aria-hidden="true">
+        <!-- handle -->
+        <line x1="56" y1="56" x2="154" y2="154" stroke="#b07a45" stroke-width="16" stroke-linecap="round"/>
+        <line x1="62" y1="52" x2="150" y2="140" stroke="#c98f57" stroke-width="6" stroke-linecap="round"/>
+        <!-- head -->
+        <g transform="rotate(-45 52 52)">
+          <rect x="14" y="26" width="76" height="52" rx="14" fill="#8a5a33"/>
+          <rect x="14" y="26" width="76" height="16" rx="8" fill="#a06a3c"/>
+          <rect x="14" y="62" width="76" height="16" rx="8" fill="#6e4525"/>
+          <rect x="44" y="26" width="16" height="52" fill="#7c4f27" opacity=".65"/>
+        </g>
+      </svg>
+      <div class="tower sway" id="tower"></div>
+      <div class="stand"></div>
+    </div>
+    <div class="table"></div>
+  </section>
+
+  <section class="gauges" aria-label="힘과 정확도">
+    <div class="gauge-row">
+      <div class="gauge-label">힘</div>
+      <div class="track">
+        <div class="power-fill" id="powerFill"></div>
+        <div class="sweet"></div>
+      </div>
+      <div class="gauge-val" id="powerVal">0%</div>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-label">정확도</div>
+      <div class="track aim-track">
+        <div class="aim-center"></div>
+        <div class="aim-mid"></div>
+        <div class="needle" id="needle"></div>
+      </div>
+      <div class="gauge-val" id="aimVal">—</div>
+    </div>
+    <div class="gauge-hint">힘이 <b>최고 구간</b>일 때, 바늘이 <b>정중앙</b>일 때 놓으면 전부 깨져요</div>
+  </section>
+
+  <button class="hit-btn" id="hitBtn" type="button">꾹 눌러 힘 모으기</button>
+  <p class="howto"><b>꾹 누르고 있다가</b> 딱 맞는 순간에 놓으세요.<br>너무 오래 버티면 손이 떨려요!</p>
+
+  <div class="result-backdrop" id="resultBackdrop">
+    <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="result-kicker" id="resultKicker">한방 기록</div>
+      <div class="result-count"><span id="brokenNum">0</span><span>장 격파!</span></div>
+      <div class="result-title" id="resultTitle">접시 파괴자</div>
+      <p class="result-comment" id="resultComment"></p>
+      <div class="stat-grid">
+        <div class="stat"><small>점수</small><strong id="statScore">0점</strong></div>
+        <div class="stat"><small>힘</small><strong id="statPower">0%</strong></div>
+        <div class="stat"><small>정확도</small><strong id="statAim">0%</strong></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-copy" id="copyBtn" type="button">기록 문구 복사하기</button>
+        <button class="btn-retry" id="retryBtn" type="button">다시 한방!</button>
+      </div>
+      <div class="copy-note" id="copyNote" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 20;
+  var RIMS = ["#7aa7e8","#b79ced","#5fc7b2","#f2a7c3","#e0b45c"];
+  var tower = document.getElementById("tower");
+  var stage = document.getElementById("stage");
+  var mallet = document.getElementById("mallet");
+  var hitBtn = document.getElementById("hitBtn");
+  var powerFill = document.getElementById("powerFill");
+  var powerVal = document.getElementById("powerVal");
+  var needle = document.getElementById("needle");
+  var aimVal = document.getElementById("aimVal");
+  var remainCount = document.getElementById("remainCount");
+  var impactWord = document.getElementById("impactWord");
+  var bestVal = document.getElementById("bestVal");
+  var backdrop = document.getElementById("resultBackdrop");
+  var canvas = document.getElementById("shards");
+  var ctx = canvas.getContext("2d");
+
+  var state = "idle"; // idle | charging | struck
+  var chargeStart = 0, rafId = null;
+  var power = 0, needlePos = 0; // needlePos -50..50
+  var best = 0;
+  var soundOn = true, audioCtx = null;
+  var lastResult = null;
+  var plates = [];
+
+  function buildTower(){
+    tower.innerHTML = "";
+    plates = [];
+    for (var i = 0; i < TOTAL; i++){
+      var p = document.createElement("div");
+      p.className = "plate";
+      p.style.setProperty("--rim", RIMS[i % RIMS.length]);
+      var offset = (i % 2 === 0 ? -3 : 3) + Math.round(Math.sin(i * 1.7) * 2);
+      p.style.transform = "translateX(" + offset + "px)";
+      p.dataset.offset = offset;
+      tower.appendChild(p);
+      plates.push(p);
+    }
+    remainCount.textContent = TOTAL;
+  }
+
+  function resetGauges(){
+    power = 0; needlePos = 0;
+    powerFill.style.width = "0%";
+    powerVal.textContent = "0%";
+    needle.style.left = "50%";
+    aimVal.textContent = "—";
+  }
+
+  function resetMallet(){
+    mallet.classList.remove("strike");
+    mallet.style.transform = "rotate(-14deg)";
+  }
+
+  function ensureAudio(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playCrash(broken){
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime;
+    // low thud
+    var osc = audioCtx.createOscillator(), og = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(120, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+    og.gain.setValueAtTime(Math.min(0.5, 0.15 + broken * 0.02), t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.connect(og).connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.32);
+    // ceramic crackle bursts
+    var bursts = Math.max(1, Math.min(10, broken));
+    for (var i = 0; i < bursts; i++){
+      (function(i){
+        var start = t + i * 0.045 + Math.random() * 0.02;
+        var len = 0.09;
+        var buf = audioCtx.createBuffer(1, audioCtx.sampleRate * len, audioCtx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var j = 0; j < data.length; j++){
+          data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / data.length, 1.6);
+        }
+        var src = audioCtx.createBufferSource(); src.buffer = buf;
+        var hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
+        var g = audioCtx.createGain(); g.gain.value = 0.32;
+        src.connect(hp).connect(g).connect(audioCtx.destination);
+        src.start(start);
+      })(i);
+    }
+  }
+
+  function sizeCanvas(){
+    var r = stage.getBoundingClientRect();
+    canvas.width = r.width; canvas.height = r.height;
+  }
+
+  var particles = [], particleRaf = null;
+  function spawnShards(broken){
+    sizeCanvas();
+    var stageRect = stage.getBoundingClientRect();
+    for (var i = 0; i < broken; i++){
+      var r = plates[i].getBoundingClientRect();
+      var cx = r.left - stageRect.left + r.width / 2;
+      var cy = r.top - stageRect.top + r.height / 2;
+      var n = 7;
+      for (var j = 0; j < n; j++){
+        var ang = Math.random() * Math.PI * 2;
+        var spd = 1.2 + Math.random() * 4.2;
+        particles.push({
+          x: cx + (Math.random() - 0.5) * r.width * 0.7,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.4,
+          size: 3 + Math.random() * 7,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.35,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.014,
+          color: Math.random() < 0.55 ? "#ffffff" : RIMS[i % RIMS.length]
+        });
+      }
+    }
+    if (!particleRaf) particleLoop();
+  }
+  function particleLoop(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(function(p){ return p.life > 0; });
+    particles.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.rot += p.vr; p.life -= p.decay;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(-p.size, p.size * 0.6);
+      ctx.lineTo(p.size, p.size * 0.4);
+      ctx.lineTo(0, -p.size);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+    if (particles.length){
+      particleRaf = requestAnimationFrame(particleLoop);
+    } else {
+      particleRaf = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function powerAt(t){
+    if (t < 1200) return t / 1200 * 100;
+    var phase = ((t - 1200) % 1400) / 1400;
+    var tri = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+    return 100 - tri * 45; // 100 -> 55 -> 100 ...
+  }
+  function needleAt(t){
+    var pos = Math.sin(t / 840 * Math.PI * 2 - Math.PI / 2) * 50;
+    if (t > 2400){
+      var tremble = Math.min(14, (t - 2400) / 220);
+      pos += (Math.random() - 0.5) * 2 * tremble;
+    }
+    return Math.max(-52, Math.min(52, pos));
+  }
+
+  function chargeLoop(){
+    if (state !== "charging") return;
+    var t = performance.now() - chargeStart;
+    power = powerAt(t);
+    needlePos = needleAt(t);
+    powerFill.style.width = power + "%";
+    powerVal.textContent = Math.round(power) + "%";
+    needle.style.left = (50 + needlePos) + "%";
+    var acc = Math.max(0, Math.round(100 - Math.abs(needlePos) * 2));
+    aimVal.textContent = acc + "%";
+    var pull = -14 - power * 0.34;
+    var shake = power > 82 ? (Math.random() - 0.5) * 3.2 : 0;
+    mallet.style.transform = "rotate(" + (pull + shake) + "deg)";
+    if (t > 6500){ strike(); return; } // 힘이 빠져 저절로 내려침
+    rafId = requestAnimationFrame(chargeLoop);
+  }
+
+  function startCharge(e){
+    if (state !== "idle") return;
+    if (e && e.cancelable) e.preventDefault();
+    ensureAudio();
+    state = "charging";
+    chargeStart = performance.now();
+    hitBtn.classList.add("charging");
+    hitBtn.textContent = "놓으면 한방!";
+    tower.classList.remove("sway");
+    rafId = requestAnimationFrame(chargeLoop);
+  }
+
+  function gradeFor(broken, perfect){
+    if (perfect) return {title:"완벽한 한방!", rarity:"희귀도 1%", comment:"힘도 정확도도 딱 맞았어요. 접시 20장이 한 번에 사라졌습니다!"};
+    if (broken >= 20) return {title:"천하제일 격파왕", rarity:"희귀도 2%", comment:"전부 깨졌어요! 이 기록, 자랑해도 됩니다."};
+    if (broken >= 18) return {title:"접시 파괴자", rarity:"희귀도 5%", comment:"거의 다 깨졌어요. 한 끗 차이로 전부 격파였는데!"};
+    if (broken >= 15) return {title:"한방의 고수", rarity:"희귀도 12%", comment:"시원한 한방! 친구들 기록과 비교해 보세요."};
+    if (broken >= 12) return {title:"제법 세다", rarity:"희귀도 25%", comment:"꽤 묵직한 한방이었어요. 조금만 더 정확하면 고수 등극!"};
+    if (broken >= 9)  return {title:"동네 힘자랑", rarity:"희귀도 40%", comment:"절반 가까이 깨졌어요. 힘 구간을 노려 보세요."};
+    if (broken >= 6)  return {title:"살살 쳤네", rarity:"희귀도 60%", comment:"접시가 아직 많이 남았어요. 더 오래 힘을 모아 보세요."};
+    if (broken >= 3)  return {title:"접시가 웃는다", rarity:"희귀도 80%", comment:"톡, 하고 말았네요. 바늘이 정중앙일 때 놓아 보세요."};
+    return {title:"아껴주는 손길", rarity:"희귀도 95%", comment:"접시를 너무 아껴 주셨어요. 다음엔 과감하게!"};
+  }
+
+  function strike(){
+    if (state !== "charging") return;
+    state = "struck";
+    cancelAnimationFrame(rafId);
+    hitBtn.classList.remove("charging");
+    hitBtn.disabled = true;
+    hitBtn.textContent = "한방 날리는 중…";
+
+    var accScore = Math.max(0, 100 - Math.abs(needlePos) * 2);
+    var effective = power * (0.55 + 0.45 * accScore / 100);
+    var perfect = power >= 96 && Math.abs(needlePos) <= 5;
+    var broken = perfect ? TOTAL : Math.min(TOTAL, Math.floor(effective / 4.7));
+    if (power < 6) broken = 0;
+    var score = Math.round(effective * 10) / 10;
+    if (perfect) score = 100;
+    var grade = gradeFor(broken, perfect);
+    lastResult = {broken:broken, score:score, power:Math.round(power),
+                  acc:Math.round(accScore), title:grade.title, perfect:perfect};
+
+    // mallet swing
+    mallet.classList.add("strike");
+    mallet.style.transform = "rotate(16deg)";
+
+    setTimeout(function(){
+      // impact
+      stage.classList.remove("shake"); void stage.offsetWidth;
+      if (broken >= 4) stage.classList.add("shake");
+      impactWord.textContent = broken >= 17 ? "콰앙!!" : broken >= 10 ? "쾅!" : broken >= 4 ? "쩍!" : "톡";
+      impactWord.classList.remove("pop"); void impactWord.offsetWidth;
+      impactWord.classList.add("pop");
+      playCrash(broken);
+      spawnShards(broken);
+
+      for (var i = 0; i < broken; i++){
+        (function(i){
+          setTimeout(function(){
+            var p = plates[i];
+            p.style.setProperty("--fly", ((Math.random() - 0.5) * 130) + "px");
+            p.style.setProperty("--tilt", ((Math.random() - 0.5) * 26) + "deg");
+            p.classList.add("broken");
+            remainCount.textContent = TOTAL - i - 1;
+          }, i * 42);
+        })(i);
+      }
+      if (broken < TOTAL && broken > 0){
+        setTimeout(function(){ plates[broken].classList.add("cracked"); }, broken * 42 + 60);
+      }
+      if (broken > best){
+        best = broken;
+        bestVal.innerHTML = best + "<span>장</span>";
+      }
+      setTimeout(function(){ showResult(grade); }, Math.max(750, broken * 42 + 550));
+    }, 170);
+  }
+
+  function showResult(grade){
+    document.getElementById("resultKicker").textContent =
+      "한방 기록 · " + grade.rarity;
+    document.getElementById("brokenNum").textContent = lastResult.broken;
+    document.getElementById("resultTitle").textContent = grade.title;
+    document.getElementById("resultComment").textContent = grade.comment;
+    document.getElementById("statScore").textContent = lastResult.score.toFixed(1) + "점";
+    document.getElementById("statPower").textContent = lastResult.power + "%";
+    document.getElementById("statAim").textContent = lastResult.acc + "%";
+    document.getElementById("copyNote").textContent = "";
+    backdrop.classList.add("show");
+    document.getElementById("retryBtn").focus();
+  }
+
+  function retry(){
+    backdrop.classList.remove("show");
+    buildTower();
+    tower.classList.add("sway");
+    resetGauges();
+    resetMallet();
+    state = "idle";
+    hitBtn.disabled = false;
+    hitBtn.textContent = "꾹 눌러 힘 모으기";
+  }
+
+  hitBtn.addEventListener("pointerdown", startCharge);
+  window.addEventListener("pointerup", function(){
+    if (state === "charging") strike();
+  });
+  window.addEventListener("pointercancel", function(){
+    if (state === "charging") strike();
+  });
+  hitBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  hitBtn.addEventListener("keydown", function(e){
+    if ((e.code === "Space" || e.code === "Enter") && !e.repeat){
+      e.preventDefault(); startCharge(e);
+    }
+  });
+  hitBtn.addEventListener("keyup", function(e){
+    if (e.code === "Space" || e.code === "Enter"){
+      e.preventDefault();
+      if (state === "charging") strike();
+    }
+  });
+
+  document.getElementById("retryBtn").addEventListener("click", retry);
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    if (!lastResult) return;
+    var text = "접시 한방 깨기 " + lastResult.broken + "장 격파! (" +
+      lastResult.score.toFixed(1) + "점) 칭호: " + lastResult.title +
+      " — 너는 몇 장 깰 수 있어? #접시한방깨기\nhttps://vivida2026.github.io/jeobsi-hanbang/";
+    var note = document.getElementById("copyNote");
+    function done(){ note.textContent = "기록 문구가 복사됐어요. 붙여넣어 자랑하세요!"; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (err){ note.textContent = text; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "소리 켬" : "소리 끔";
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) ensureAudio();
+  });
+
+  window.addEventListener("resize", sizeCanvas);
+  buildTower();
+  resetGauges();
+  sizeCanvas();
+})();
+</script>
+</body>
+</html>
